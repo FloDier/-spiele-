@@ -63,8 +63,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* Sudoku */
 .sud{max-width:480px;margin:0 auto;padding:10px}
-.sud-grid{display:grid;grid-template-columns:repeat(9,1fr);background:#e9efe9;border:2px solid #111;border-radius:6px;overflow:hidden;aspect-ratio:1}
-.sud-cell{border:0;border-right:1px solid #aab;border-bottom:1px solid #aab;background:#fff;color:#1d4fa8;font-size:clamp(16px,5.5vw,26px);display:flex;align-items:center;justify-content:center;padding:0;position:relative}
+.sud-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));background:#e9efe9;border:2px solid #111;border-radius:6px;overflow:hidden}
+.sud-cell{border:0;border-right:1px solid #aab;border-bottom:1px solid #aab;background:#fff;color:#1d4fa8;font-size:clamp(16px,5.5vw,26px);display:flex;align-items:center;justify-content:center;padding:0;position:relative;min-width:0;aspect-ratio:1;overflow:hidden;line-height:1;-webkit-appearance:none;appearance:none}
 .sud-cell.g{color:#111;font-weight:600}
 .sud-cell.br{border-right:2px solid #111}.sud-cell.bb{border-bottom:2px solid #111}
 .sud-cell.peer{background:#e6eef9}.sud-cell.same{background:#c5d8f5}.sud-cell.sel{background:#a9c7f5}
