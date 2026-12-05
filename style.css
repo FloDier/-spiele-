@@ -171,3 +171,5 @@ button{font:inherit;color:inherit;cursor:pointer}
 .jr-pad[data-s=L] span:first-child,.jr-pad[data-s=R] span:last-child{background:rgba(255,255,255,.3)}
 .jr-jump{position:absolute;right:16px;bottom:calc(14px + var(--safe-b));width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.45);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;touch-action:none}
 .jr-jump.on{background:rgba(255,255,255,.35)}
+.bal-banner{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:40px;font-weight:800;color:#fff;text-shadow:0 3px 0 #1e63c4,0 0 18px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap;animation:banner 1.6s ease-out forwards}
+@keyframes banner{0%{transform:translateX(-50%) scale(.4);opacity:0}20%{transform:translateX(-50%) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translateX(-50%) scale(1);opacity:0}}

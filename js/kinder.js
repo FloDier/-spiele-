@@ -39,7 +39,7 @@ const KID = (() => {
   }
   function hush() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} }
   function confetti() {
-    const E = ['🎉', '⭐', '🌟', '🎈', '💖', '✨'];
+    const E = ['🎉', '⭐', '🌟', '🌈', '💖', '✨'];
     for (let i = 0; i < 26; i++) {
       const s = h('span', { class: 'confetti', style: { left: Math.random() * 96 + 'vw', animationDelay: Math.random() * 0.5 + 's', fontSize: 22 + Math.random() * 26 + 'px' } }, E[i % E.length]);
       document.body.append(s); setTimeout(() => s.remove(), 3000);
@@ -294,13 +294,16 @@ registerGame({
     const COLORS = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#ec407a'];
     const area = h('div', { class: 'balloons' }); view.append(area);
     let list = [], count = 0, raf = 0, last = 0, spawnT = 0, alive = true;
+    // Stufe steigt alle 10 Ballons: schneller, mehr und etwas kleiner
+    const lvl = () => Math.min(10, 1 + Math.floor(count / 10));
+    const status = () => api.setStatus(`Stufe ${lvl()} · 🎈 ${count}`);
     area.style.height = view.clientHeight + 'px';
 
     function spawn() {
-      const W = area.clientWidth, size = 70 + Math.random() * 30;
+      const L = lvl(), W = area.clientWidth, size = Math.max(52, 92 - L * 4) + Math.random() * 24;
       const gold = Math.random() < 0.08;
       const el = h('div', { class: 'balloon' + (gold ? ' gold' : ''), style: { width: size + 'px', height: size * 1.2 + 'px', background: gold ? '' : COLORS[Math.floor(Math.random() * COLORS.length)] } }, gold ? '⭐' : '');
-      const b = { el, x: Math.random() * (W - size), y: area.clientHeight + 10, v: 50 + Math.random() * 50 + Math.min(count, 40), sway: Math.random() * 6.28, gold };
+      const b = { el, x: Math.random() * (W - size), y: area.clientHeight + 10, v: (55 + L * 22) * (0.85 + Math.random() * 0.3), sway: Math.random() * 6.28, gold };
       el.addEventListener('pointerdown', e => { e.preventDefault(); pop(b); });
       area.append(el); list.push(b);
     }
@@ -310,15 +313,24 @@ registerGame({
       const boom = h('div', { class: 'boom', style: { left: b.x + 'px', top: b.y + 'px' } }, '💥');
       area.append(boom); setTimeout(() => boom.remove(), 400);
       b.el.remove(); list = list.filter(x => x !== b);
-      api.setStatus('🎈 ' + count);
-      if (b.gold) { KID.confetti(); KID.speak('Goldener Stern! ' + KID.praise()); }
-      else if (count % 10 === 0) { KID.speak(count + ' Ballons! ' + KID.praise()); if (count % 20 === 0) recordGame('k-ballons', true); }
+      status();
+      if (count % 10 === 0) {
+        KID.confetti(); if (count % 20 === 0) recordGame('k-ballons', true);
+        if (count <= 90) { // Stufe ist gerade gestiegen (max. Stufe 10)
+          KID.speak(`Stufe ${lvl()}! Jetzt wird es schneller!`);
+          const ban = h('div', { class: 'bal-banner' }, `Stufe ${lvl()}! 🚀`); area.append(ban); setTimeout(() => ban.remove(), 1600);
+        } else KID.speak(count + ' Ballons! ' + KID.praise());
+      } else if (b.gold) { KID.confetti(); KID.speak('Goldener Stern! ' + KID.praise()); }
     }
     function tick(t) {
       if (!alive) return;
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
       spawnT -= dt;
-      if (spawnT <= 0) { spawn(); spawnT = 0.6 + Math.random() * 0.6; }
+      if (spawnT <= 0) {
+        const L = lvl(); spawn();
+        if (L >= 6 && Math.random() < (L - 5) * 0.12) spawn(); // ab Stufe 6 manchmal zwei auf einmal
+        spawnT = Math.max(0.22, 1.0 - (L - 1) * 0.09) * (0.7 + Math.random() * 0.6);
+      }
       for (const b of list.slice()) {
         b.y -= b.v * dt; b.sway += dt * 2;
         b.el.style.transform = `translate(${b.x + Math.sin(b.sway) * 12}px, ${b.y}px)`;
@@ -326,8 +338,8 @@ registerGame({
       }
       raf = requestAnimationFrame(tick);
     }
-    api.setActions([{ label: '🔄 Neu', onclick: () => { count = 0; api.setStatus('🎈 0'); } }]);
-    api.setStatus('🎈 0');
+    api.setActions([{ label: '🔄 Neu', onclick: () => { count = 0; list.forEach(b => b.el.remove()); list = []; status(); } }]);
+    status();
     KID.speak('Tipp auf die Luftballons!');
     raf = requestAnimationFrame(tick);
     const onResize = () => { area.style.height = view.clientHeight + 'px'; };
