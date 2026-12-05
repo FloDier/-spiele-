@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kid{display:flex;flex-direction:column;align-items:center;gap:16px;padding:14px}
 .kid-big{font-size:26px;padding:14px 30px;border-radius:20px;border:0;background:var(--acc);color:#222;font-weight:700;box-shadow:0 4px 0 #b88a1f}
 .mem-grid{display:grid;gap:10px;width:100%}
-.mem-card{aspect-ratio:1;border-radius:18px;border:0;font-size:clamp(30px,11vw,64px);background:linear-gradient(145deg,#42a5f5,#1e63c4);box-shadow:0 4px 0 #154a94;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.mem-card{aspect-ratio:1;border-radius:min(18px,22%);border:0;font-size:inherit;background:linear-gradient(145deg,#42a5f5,#1e63c4);box-shadow:0 4px 0 #154a94;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 .mem-card:not(.up)::after{content:'?';color:#fff8;font-weight:800}
 .mem-card.up{background:#fffdf5;box-shadow:0 4px 0 #c9bf9c;transform:rotateY(0)}
 .mem-card.done{background:#d7f8de;box-shadow:0 4px 0 #8fd1a0}

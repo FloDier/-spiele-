@@ -52,7 +52,8 @@ const KID = (() => {
   const ITEMS = [['🐶', 'Hund'], ['🐱', 'Katze'], ['🐭', 'Maus'], ['🐰', 'Hase'], ['🦊', 'Fuchs'], ['🐻', 'Bär'], ['🐼', 'Panda'], ['🐸', 'Frosch'],
     ['🐵', 'Affe'], ['🐔', 'Huhn'], ['🐧', 'Pinguin'], ['🦁', 'Löwe'], ['🐮', 'Kuh'], ['🐷', 'Schwein'], ['🐘', 'Elefant'], ['🦒', 'Giraffe'],
     ['🐢', 'Schildkröte'], ['🐟', 'Fisch'], ['🦋', 'Schmetterling'], ['🐞', 'Marienkäfer'], ['🍎', 'Apfel'], ['🍌', 'Banane'], ['🍓', 'Erdbeere'],
-    ['🚗', 'Auto'], ['🚂', 'Zug'], ['✈️', 'Flugzeug'], ['⚽', 'Ball'], ['🌻', 'Blume'], ['⭐', 'Stern'], ['🦄', 'Einhorn'], ['🐳', 'Wal'], ['🦕', 'Dino']];
+    ['🚗', 'Auto'], ['🚂', 'Zug'], ['✈️', 'Flugzeug'], ['⚽', 'Ball'], ['🌻', 'Blume'], ['⭐', 'Stern'], ['🦄', 'Einhorn'], ['🐳', 'Wal'], ['🦕', 'Dino'],
+    ['🐴', 'Pferd'], ['🐑', 'Schaf'], ['🦉', 'Eule'], ['🐙', 'Krake'], ['🍉', 'Melone'], ['🚀', 'Rakete'], ['🚒', 'Feuerwehrauto'], ['🎈', 'Luftballon']];
   const pickItems = n => shuffle(ITEMS.slice()).slice(0, n);
   return { sfx, tone, speak, hush, confetti, wiggle, praise, NUM, ITEMS, pickItems };
 })();
@@ -67,9 +68,12 @@ registerGame({
 
     function actions() {
       api.setActions([
-        { label: '🐣 Leicht', on: pairs === 3, onclick: () => setLvl(3) },
-        { label: '🐥 Mittel', on: pairs === 6, onclick: () => setLvl(6) },
-        { label: '🦁 Schwer', on: pairs === 8, onclick: () => setLvl(8) },
+        { label: '🐣 Leicht (6)', on: pairs === 3, onclick: () => setLvl(3) },
+        { label: '🐥 Mittel (12)', on: pairs === 6, onclick: () => setLvl(6) },
+        { label: '🦁 Schwer (16)', on: pairs === 8, onclick: () => setLvl(8) },
+        { label: '🐯 Profi (24)', on: pairs === 12, onclick: () => setLvl(12) },
+        { label: '🐲 Meister (30)', on: pairs === 15, onclick: () => setLvl(15) },
+        { label: '👑 König (36)', on: pairs === 18, onclick: () => setLvl(18) },
         { label: '🔊', onclick: () => KID.speak('Finde zwei gleiche Bilder!') },
       ]);
     }
@@ -83,8 +87,11 @@ registerGame({
     }
     function render() {
       root.innerHTML = '';
-      const cols = pairs === 3 ? 3 : 4;
-      const grid = h('div', { class: 'mem-grid', style: { gridTemplateColumns: `repeat(${cols},1fr)`, maxWidth: Math.min(view.clientWidth - 24, (view.clientHeight - 30) * cols / Math.ceil(cards.length / cols)) + 'px' } });
+      const cols = { 3: 3, 6: 4, 8: 4, 12: 4, 15: 5, 18: 6 }[pairs] || 4;
+      const rows = Math.ceil(cards.length / cols), gap = cards.length > 16 ? 6 : 10;
+      const gw = Math.min(view.clientWidth - 24, (view.clientHeight - 30 - gap * (rows - 1)) * cols / rows + gap * (cols - 1));
+      const card = (gw - gap * (cols - 1)) / cols;
+      const grid = h('div', { class: 'mem-grid', style: { gridTemplateColumns: `repeat(${cols},1fr)`, maxWidth: gw + 'px', gap: gap + 'px', fontSize: Math.round(card * 0.58) + 'px' } });
       cards.forEach((c, i) => grid.append(h('button', { class: 'mem-card' + (c.up || c.done ? ' up' : '') + (c.done ? ' done' : ''), onclick: () => flip(i) },
         c.up || c.done ? c.it[0] : '')));
       root.append(grid);
